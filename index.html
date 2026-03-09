@@ -1,0 +1,382 @@
+import { useState } from "react";
+
+const stages = [
+  {
+    id: "ingredient",
+    number: "01",
+    label: "Ingredient Producer",
+    sublabel: "YOU ARE HERE",
+    color: "#2d6a4f",
+    lightColor: "#d8f3dc",
+    textColor: "#1b4332",
+    icon: "🌿",
+    description: "Raw yeast extract producer — the origin of the value chain",
+    players: [
+      { name: "YOUR WILD YEAST EXTRACT", highlight: true, note: "All-in-one · Natural · Anti-aging" },
+      { name: "Lallemand Bio-Ingredients", note: "Saccharomyces derivatives, global" },
+      { name: "Lesaffre / Biospringer", note: "World's largest yeast extract supplier" },
+      { name: "Angel Yeast", note: "China-based, global reach" },
+      { name: "New Directions AU", note: "Local commodity yeast extract" },
+    ],
+    buyers: null,
+    pitch: null,
+  },
+  {
+    id: "distributor",
+    number: "02",
+    label: "Ingredient Distributor",
+    sublabel: "FIRST BUYER",
+    color: "#1d3557",
+    lightColor: "#d6e4f7",
+    textColor: "#1d3557",
+    icon: "📦",
+    description: "Sources ingredients globally, sells to formulators & CMOs in AU/NZ",
+    players: [
+      { name: "Ceechem Australia", note: "Specialty cosmetic ingredients, Melbourne" },
+      { name: "IMCD Australia", note: "Leading intl. ingredient distributor" },
+      { name: "Trapeze Associates", note: "AU/NZ import & distribution" },
+      { name: "Avenir Ingredients", note: "Specialty cosmetic actives" },
+      { name: "The Ingredient Warehouse", note: "Naturals & actives supplier" },
+    ],
+    buyers: "Cosmetic Chemists, CMOs, Indie Brand Formulators",
+    pitch: {
+      problem: "Distributors struggle to find differentiated 'story ingredients' — most yeast extracts on the market are commodity Galactomyces with no narrative or multi-function claims.",
+      solution: "Wild yeast extract gives them a unique SKU with a built-in hero story: all-in-one bioactive complex from wild fermentation. Easier to sell to their clients who need differentiation.",
+      hook: "\"The only wild-fermented yeast extract in your portfolio — with documented antioxidant, vitamin, peptide and lipid activity in one ingredient.\"",
+    },
+  },
+  {
+    id: "formulator",
+    number: "03",
+    label: "Cosmetic Chemist / Formulator",
+    sublabel: "KEY INFLUENCER",
+    color: "#7b2d8b",
+    lightColor: "#f3e8ff",
+    textColor: "#581c87",
+    icon: "🧪",
+    description: "Develops the actual formula. Decides which actives go in. The technical gatekeeper.",
+    players: [
+      { name: "In-house chemists (large brands)", note: "L'Oréal, Estée Lauder R&D labs" },
+      { name: "Freelance formulators", note: "Work with indie brands" },
+      { name: "ASCC members", note: "AU Society of Cosmetic Chemists" },
+      { name: "University R&D labs", note: "UQ, Monash, RMIT cosmetic science" },
+      { name: "CMO in-house chemists", note: "Cawarra, New Labs, Trulux" },
+    ],
+    buyers: "They specify ingredients — they don't always buy, but they approve",
+    pitch: {
+      problem: "Formulators need actives that do more with less. Every added ingredient = more cost, more stability testing, more regulatory review. Multi-benefit actives are gold.",
+      solution: "Wild yeast extract replaces 3–5 separate actives in one INCI line: antioxidants, vitamins, peptides, lipids. Simplifies formulation and improves the story on the label.",
+      hook: "\"One ingredient. Five functions. Tell your brand clients you've found the anti-aging complex that writes its own story.\"",
+    },
+  },
+  {
+    id: "cmo",
+    number: "04",
+    label: "Contract Manufacturer (CMO)",
+    sublabel: "PRODUCTION BUYER",
+    color: "#b45309",
+    lightColor: "#fef3c7",
+    textColor: "#92400e",
+    icon: "🏭",
+    description: "Makes the finished product. Buys ingredients in bulk. Produces for multiple brands.",
+    players: [
+      { name: "Cawarra Cosmetics", note: "AU's leading CMO, 40+ years, organic specialist" },
+      { name: "New Laboratories", note: "Melbourne, natural & organic CMO" },
+      { name: "Cellular Cosmetics", note: "45,000 units/day capacity" },
+      { name: "Trulux", note: "Skincare, haircare, health, from 2kg batches" },
+      { name: "My Skincare Manufacturer", note: "White & private label, GMP certified" },
+      { name: "EMA Labs", note: "Gold Coast, no MOQ custom formulation" },
+      { name: "Wild Child", note: "TGA/FDA licensed, natural specialist" },
+    ],
+    buyers: "Buys ingredients to fulfil brand orders",
+    pitch: {
+      problem: "CMOs win brand clients by offering premium, trend-aligned ingredients. A CMO using generic Galactomyces extract is indistinguishable from every competitor. They need differentiating actives to upsell.",
+      solution: "Offering wild yeast extract in their ingredient library lets CMOs pitch their brand clients a proprietary-feeling 'hero active' — increasing per-unit value and brand stickiness.",
+      hook: "\"Add a wild-fermented hero active to your ingredient library and give your brand clients a reason to stay with you instead of shopping around.\"",
+    },
+  },
+  {
+    id: "brand",
+    number: "05",
+    label: "Brand Owner / Product Maker",
+    sublabel: "STRATEGIC BUYER",
+    color: "#be123c",
+    lightColor: "#ffe4e6",
+    textColor: "#9f1239",
+    icon: "✦",
+    description: "Creates, owns and markets the end product. May or may not manufacture. The most valuable relationship.",
+    players: [
+      { name: "Indie AU brands", note: "Go-To, Frank Body, Sand & Sky, Grown Alchemist" },
+      { name: "Mid-market brands", note: "Sukin, A'kin, Botanic Farm" },
+      { name: "Private label brands", note: "Mecca Cosmetica, Sephora Collection" },
+      { name: "Global brands (AU subsidiary)", note: "L'Oréal AU, Procter & Gamble AU" },
+      { name: "Cosmeceutical brands", note: "Medik8, Synergie Skin, Image Skincare AU" },
+      { name: "New entrants / founders", note: "DTC founders launching first product" },
+    ],
+    buyers: "Ultimate decision-maker on ingredient inclusion and budget",
+    pitch: {
+      problem: "Brand owners in AU are drowning in 'me-too' actives. Every competitor uses hyaluronic acid, retinol, or standard yeast extract (Galactomyces). They need a story ingredient that is defensible, natural, and has visible anti-aging claims.",
+      solution: "Wild yeast extract gives them an ownable, first-to-market hero active with a natural provenance story and multi-benefit positioning — ready-made for their 'hero ingredient' marketing narrative.",
+      hook: "\"Your competitor is using Galactomyces. You could be using wild-fermented yeast extract — with antioxidants, vitamins, peptides and lipids in one. That's your hero ingredient story.\"",
+    },
+  },
+  {
+    id: "retail",
+    number: "06",
+    label: "Retail Buyer",
+    sublabel: "GATEKEEPER TO SHELF",
+    color: "#0f766e",
+    lightColor: "#ccfbf1",
+    textColor: "#134e4a",
+    icon: "🏪",
+    description: "Decides what goes on the shelf. Works for retailers, not brands. Buys finished products.",
+    players: [
+      { name: "MECCA (16.8% AU market share)", note: "Prestige beauty, 100+ stores, exclusive brands" },
+      { name: "Sephora AU (4% market share)", note: "300+ brands, trend-forward" },
+      { name: "Priceline (5% market share)", note: "Health-beauty pharmacy channel" },
+      { name: "Chemist Warehouse", note: "Value-end, pharmacy-driven" },
+      { name: "David Jones / Myer", note: "Department store prestige buyers" },
+      { name: "Adore Beauty", note: "Leading AU pureplay e-commerce" },
+      { name: "Woolworths / Coles", note: "Supermarket personal care buyers" },
+    ],
+    buyers: "Buys finished branded product — not ingredients",
+    pitch: {
+      problem: "Retail buyers need products with clear hero claims to justify shelf space. 'Contains yeast extract' means nothing to them. A product with a differentiated wild-fermentation anti-aging story is easier to range.",
+      solution: "NOT a direct buyer of your ingredient — but understanding their language helps you coach brand clients on how to position the finished product featuring your extract.",
+      hook: "\"Coach your brand clients: wild yeast extract = a shelf story that retail buyers haven't seen before.\"",
+    },
+  },
+  {
+    id: "consumer",
+    number: "07",
+    label: "End Consumer",
+    sublabel: "DEMAND DRIVER",
+    color: "#475569",
+    lightColor: "#f1f5f9",
+    textColor: "#334155",
+    icon: "👤",
+    description: "Drives demand that flows back up the chain. Their preferences shape every buying decision above.",
+    players: [
+      { name: "Skincare-aware millennials 28–45", note: "Read INCI lists, follow ingredients" },
+      { name: "Anti-aging segment 40–60", note: "High spend, results-focused" },
+      { name: "Natural/clean beauty consumers", note: "Prioritise provenance & naturals" },
+      { name: "Cosmeceutical users", note: "Want clinical-grade naturals" },
+      { name: "K-beauty followers", note: "Already familiar with fermented ingredients" },
+    ],
+    buyers: null,
+    pitch: {
+      problem: "Consumers are increasingly sceptical of synthetic anti-aging actives and want proof of natural origin and multi-benefit value.",
+      solution: "Wild yeast fermentation is the consumer story that sells itself — the same narrative that made SK-II's PITERA iconic, but available to indie and mid-market brands.",
+      hook: "\"The SK-II origin story — a natural discovery, backed by real bioactivity — but accessible.\"",
+    },
+  },
+];
+
+function PitchCard({ pitch }) {
+  return (
+    <div style={{ background: "#fffbf0", border: "1px solid #e8d5a3", borderRadius: "10px", padding: "16px", marginTop: "12px" }}>
+      <div style={{ fontSize: "10px", letterSpacing: "0.12em", color: "#9ca3af", fontFamily: "'DM Mono', monospace", marginBottom: "12px" }}>
+        PITCH FRAMEWORK
+      </div>
+      <div style={{ marginBottom: "10px" }}>
+        <span style={{ fontSize: "10px", fontWeight: 700, color: "#dc2626", fontFamily: "'DM Mono', monospace", letterSpacing: "0.08em" }}>PROBLEM  </span>
+        <span style={{ fontSize: "12px", color: "#374151", fontFamily: "'Libre Baskerville', serif", lineHeight: 1.5 }}>{pitch.problem}</span>
+      </div>
+      <div style={{ marginBottom: "10px" }}>
+        <span style={{ fontSize: "10px", fontWeight: 700, color: "#16a34a", fontFamily: "'DM Mono', monospace", letterSpacing: "0.08em" }}>SOLUTION  </span>
+        <span style={{ fontSize: "12px", color: "#374151", fontFamily: "'Libre Baskerville', serif", lineHeight: 1.5 }}>{pitch.solution}</span>
+      </div>
+      <div style={{ background: "#1a1a1a", borderRadius: "7px", padding: "10px 14px", marginTop: "8px" }}>
+        <span style={{ fontSize: "10px", fontWeight: 700, color: "#fbbf24", fontFamily: "'DM Mono', monospace", letterSpacing: "0.08em" }}>HOOK  </span>
+        <span style={{ fontSize: "12px", color: "#f9fafb", fontFamily: "'Libre Baskerville', serif", fontStyle: "italic", lineHeight: 1.5 }}>{pitch.hook}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [selected, setSelected] = useState("brand");
+  const [showPitch, setShowPitch] = useState(true);
+
+  const stage = stages.find(s => s.id === selected);
+
+  return (
+    <div style={{ fontFamily: "'DM Mono', monospace", background: "#0e0e0e", minHeight: "100vh", color: "#f9fafb" }}>
+      <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+      {/* Header */}
+      <div style={{ borderBottom: "1px solid #1f1f1f", padding: "24px 32px 20px" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+          <div style={{ fontSize: "10px", letterSpacing: "0.15em", color: "#4b5563", marginBottom: "6px" }}>STAKEHOLDER MAP · COSMETICS INDUSTRY · AUSTRALIA</div>
+          <h1 style={{ fontFamily: "'Libre Baskerville', serif", fontSize: "22px", fontWeight: 700, margin: 0, color: "#f9fafb" }}>
+            From Wild Yeast Extract → Shelf
+          </h1>
+          <p style={{ fontSize: "11px", color: "#6b7280", margin: "4px 0 0", lineHeight: 1.5 }}>
+            Click any stage to explore players, buyers, and your pitch. Your entry point is <span style={{ color: "#2d6a4f", fontWeight: 600 }}>Stage 01</span>.
+          </p>
+        </div>
+      </div>
+
+      {/* Pipeline — horizontal scroll */}
+      <div style={{ borderBottom: "1px solid #1f1f1f", padding: "20px 32px", overflowX: "auto" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", display: "flex", alignItems: "center", gap: "0", minWidth: "700px" }}>
+          {stages.map((s, i) => (
+            <div key={s.id} style={{ display: "flex", alignItems: "center", flex: 1 }}>
+              <button
+                onClick={() => setSelected(s.id)}
+                style={{
+                  flex: 1, padding: "10px 8px", border: "none", cursor: "pointer", borderRadius: "8px",
+                  background: selected === s.id ? s.color : "#1a1a1a",
+                  transition: "all 0.18s",
+                  outline: selected === s.id ? `2px solid ${s.color}` : "none",
+                  outlineOffset: "2px",
+                }}
+              >
+                <div style={{ fontSize: "16px", marginBottom: "3px" }}>{s.icon}</div>
+                <div style={{ fontSize: "9px", fontWeight: 700, color: selected === s.id ? "#fff" : "#6b7280", letterSpacing: "0.05em", lineHeight: 1.3 }}>{s.sublabel}</div>
+                <div style={{ fontSize: "10px", color: selected === s.id ? "#fff" : "#9ca3af", marginTop: "2px", lineHeight: 1.3 }}>{s.label.split(" ").slice(0,2).join(" ")}</div>
+              </button>
+              {i < stages.length - 1 && (
+                <div style={{ color: "#374151", fontSize: "14px", padding: "0 4px", flexShrink: 0 }}>→</div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Detail panel */}
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "28px 32px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
+
+        {/* Left — Stage info */}
+        <div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: "12px", marginBottom: "6px" }}>
+            <span style={{ fontSize: "48px", fontWeight: 700, color: stage.color, fontFamily: "'Libre Baskerville', serif", lineHeight: 1 }}>{stage.number}</span>
+            <div>
+              <div style={{ fontSize: "18px", fontWeight: 700, color: "#f9fafb", fontFamily: "'Libre Baskerville', serif", lineHeight: 1.2 }}>{stage.label}</div>
+              <div style={{ fontSize: "10px", color: stage.color, letterSpacing: "0.1em", fontWeight: 700, marginTop: "2px" }}>{stage.sublabel}</div>
+            </div>
+          </div>
+          <p style={{ fontSize: "12px", color: "#9ca3af", lineHeight: 1.7, margin: "10px 0 16px", fontFamily: "'Libre Baskerville', serif" }}>
+            {stage.description}
+          </p>
+
+          {stage.buyers && (
+            <div style={{ background: "#1a1a1a", border: "1px solid #2a2a2a", borderRadius: "8px", padding: "12px 14px", marginBottom: "16px" }}>
+              <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.1em", marginBottom: "4px" }}>THEIR CUSTOMERS (THEY SELL TO)</div>
+              <div style={{ fontSize: "12px", color: "#d1d5db", fontFamily: "'Libre Baskerville', serif" }}>{stage.buyers}</div>
+            </div>
+          )}
+
+          {/* Players */}
+          <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.12em", marginBottom: "8px" }}>PLAYERS IN THIS STAGE</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            {stage.players.map((p, i) => (
+              <div key={i} style={{
+                display: "flex", alignItems: "flex-start", gap: "10px",
+                background: p.highlight ? stage.color + "22" : "#141414",
+                border: p.highlight ? `1px solid ${stage.color}` : "1px solid #1f1f1f",
+                borderRadius: "7px", padding: "9px 12px",
+              }}>
+                <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: p.highlight ? stage.color : "#374151", flexShrink: 0, marginTop: "4px" }} />
+                <div>
+                  <div style={{ fontSize: "12px", fontWeight: p.highlight ? 700 : 400, color: p.highlight ? "#f9fafb" : "#d1d5db", fontFamily: "'Libre Baskerville', serif" }}>{p.name}</div>
+                  <div style={{ fontSize: "10px", color: "#6b7280", marginTop: "1px" }}>{p.note}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right — Pitch */}
+        <div>
+          {stage.pitch ? (
+            <>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+                <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.12em" }}>YOUR PITCH TO THIS STAGE</div>
+                <button onClick={() => setShowPitch(p => !p)} style={{
+                  background: "#1a1a1a", border: "1px solid #2a2a2a", borderRadius: "6px",
+                  color: "#9ca3af", fontSize: "10px", padding: "4px 10px", cursor: "pointer", fontFamily: "'DM Mono', monospace"
+                }}>
+                  {showPitch ? "Hide" : "Show"}
+                </button>
+              </div>
+              {showPitch && <PitchCard pitch={stage.pitch} />}
+
+              {/* Priority indicator */}
+              <div style={{ marginTop: "16px", background: "#141414", border: "1px solid #1f1f1f", borderRadius: "10px", padding: "14px" }}>
+                <div style={{ fontSize: "9px", color: "#6b7280", letterSpacing: "0.12em", marginBottom: "10px" }}>BUYING PRIORITY FOR YOU</div>
+                {[
+                  { id: "distributor", label: "Ingredient Distributor", priority: 3, note: "Quick route to market" },
+                  { id: "formulator", label: "Cosmetic Chemist", priority: 5, note: "Specifies your ingredient" },
+                  { id: "cmo", label: "Contract Manufacturer", priority: 4, note: "Bulk buyer, recurring" },
+                  { id: "brand", label: "Brand Owner", priority: 5, note: "Highest value relationship" },
+                  { id: "retail", label: "Retail Buyer", priority: 1, note: "Not your buyer" },
+                  { id: "consumer", label: "End Consumer", priority: 2, note: "Demand signal only" },
+                ].filter(p => p.id === stage.id).map(p => (
+                  <div key={p.id}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                      <span style={{ fontSize: "11px", color: "#d1d5db", fontFamily: "'Libre Baskerville', serif" }}>{p.label}</span>
+                      <span style={{ fontSize: "10px", color: "#6b7280" }}>{p.note}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: "4px" }}>
+                      {[1,2,3,4,5].map(n => (
+                        <div key={n} style={{
+                          flex: 1, height: "6px", borderRadius: "3px",
+                          background: n <= p.priority ? stage.color : "#1f1f1f",
+                          transition: "background 0.2s"
+                        }} />
+                      ))}
+                    </div>
+                    <div style={{ fontSize: "10px", color: "#6b7280", marginTop: "4px" }}>
+                      Priority: {p.priority}/5
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div style={{ background: "#141414", border: "1px solid #1f1f1f", borderRadius: "10px", padding: "20px", textAlign: "center" }}>
+              <div style={{ fontSize: "32px", marginBottom: "8px" }}>{stage.icon}</div>
+              <div style={{ fontFamily: "'Libre Baskerville', serif", fontSize: "14px", color: "#9ca3af", fontStyle: "italic" }}>
+                {stage.id === "ingredient"
+                  ? "This is your position in the chain. The stages to the right are your potential buyers."
+                  : "This stakeholder is the final destination — they pull demand up through the chain."}
+              </div>
+            </div>
+          )}
+
+          {/* Navigation hint */}
+          <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
+            {stages.filter(s => s.id !== selected).slice(0,3).map(s => (
+              <button key={s.id} onClick={() => setSelected(s.id)} style={{
+                flex: 1, padding: "8px", background: "#141414", border: `1px solid #1f1f1f`,
+                borderRadius: "7px", cursor: "pointer", fontFamily: "'DM Mono', monospace",
+                fontSize: "9px", color: "#6b7280", letterSpacing: "0.05em",
+                transition: "all 0.15s",
+              }}
+              onMouseEnter={e => e.currentTarget.style.borderColor = s.color}
+              onMouseLeave={e => e.currentTarget.style.borderColor = "#1f1f1f"}
+              >
+                {s.icon} {s.label.split("/")[0].trim().split(" ").slice(0,2).join(" ")}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer bar */}
+      <div style={{ borderTop: "1px solid #1a1a1a", padding: "14px 32px", display: "flex", gap: "24px", justifyContent: "center" }}>
+        {[
+          { label: "PRIMARY TARGETS", value: "Formulator · CMO · Brand Owner", color: "#16a34a" },
+          { label: "SECONDARY", value: "Ingredient Distributor", color: "#ca8a04" },
+          { label: "INDIRECT", value: "Retail Buyer · Consumer", color: "#6b7280" },
+        ].map(t => (
+          <div key={t.label} style={{ textAlign: "center" }}>
+            <div style={{ fontSize: "9px", letterSpacing: "0.1em", color: "#4b5563", marginBottom: "2px" }}>{t.label}</div>
+            <div style={{ fontSize: "11px", color: t.color, fontFamily: "'Libre Baskerville', serif" }}>{t.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
